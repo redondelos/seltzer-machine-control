@@ -99,15 +99,28 @@ char menuItems[NUM_ITEMS][20] = {
     {"Adjust pressure"},
 };
 
-int screens[2] = {
-    1, // Adjust temperture indicators
-    2, // Adjust pressure
+int screens[3] = {
+    1, // Show all
+    2, // Adjust temperature
+    3, // Adjust pressure
 };
 
 // Buttons
 #define BUTTON_UP 14
 #define BUTTON_ENTER 26
 #define BUTTON_DOWN 27
+#define BUTTON_SET 18
+
+// Potentiometer
+const int potPin = 32;
+
+const int minValueTemp = -10;
+const int maxValueTemp = 20;
+
+const int minValuePres = 0;
+const int maxValuePres = 60;
+
+int readPot();
 
 void buttonLogic();
 void mainMenu();
@@ -137,6 +150,10 @@ int current_screen = 0; // 0 = menu, 1 = screenshot, 2 = qr
 OneWire ourWire(4);
 DallasTemperature thermocouples(&ourWire);
 
+// Temperature thresholds
+float temp02_threshold;
+float temp03_threshold;
+
 // =====================================================================
 //                          PRESSURE SENSORS
 // =====================================================================
@@ -151,6 +168,10 @@ const int NUM_SAMPLES = 20;            // averaging for noise
 
 // Transducer helper
 float readSensorVolts(int pin);
+
+// Pressure thresholds
+float psi02_threshold;
+float psi03_threshold;
 
 // =====================================================================
 //                       RELAYS, BUTTONS & LEDS
@@ -487,6 +508,8 @@ void loop()
       menu4_2();
     }
   } while (u8g2.nextPage());
+
+  Serial.println(current_screen);
 }
 
 // =====================================================================
@@ -497,6 +520,9 @@ void initializeControl()
 {
   // Initialize SDA and SCL pins
   Wire.begin(SDA_PIN, SCL_PIN); // SDA, SCL
+
+  // Potentiometer
+  // analogReadResolution(12); // 0–4095
 
   // Display
   u8g2.begin();
@@ -988,13 +1014,31 @@ void menu2()
 {
   u8g2.setCursor(0, 11);
   u8g2.print("Temperature in \xB0"
-             "F");
+             "C");
+
+  int potTempValue = readPot();
+  int mappedValue = map(
+      potTempValue,
+      0, 4095,
+      minValueTemp, maxValueTemp);
+
+  u8g2.setCursor(0, 32);
+  u8g2.print(mappedValue);
 }
 
 void menu3()
 {
   u8g2.setCursor(0, 11);
-  u8g2.print("Pressure in hPa");
+  u8g2.print("Pressure in psi");
+
+  int potPresValue = readPot();
+  int mappedValue = map(
+      potPresValue,
+      0, 4095,
+      minValuePres, maxValuePres);
+
+  u8g2.setCursor(0, 32);
+  u8g2.print(mappedValue);
 }
 
 void menu4()
@@ -1007,4 +1051,10 @@ void menu4_2()
 {
   u8g2.setCursor(0, 11);
   u8g2.print("Second screen");
+}
+
+int readPot()
+{
+  int potValue = analogRead(potPin);
+  return potValue;
 }
