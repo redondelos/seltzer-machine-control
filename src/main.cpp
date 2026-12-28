@@ -87,7 +87,7 @@ const unsigned char epd_bitmap__border[] PROGMEM = {
 // Array of all bitmaps for convenience. (Total bytes used to store images in PROGMEM = 432)
 const unsigned char *bitmapIcons[3] = {
     epd_bitmap_thermometer,
-    epd_bitmap_pressure,
+    epd_bitmap_thermometer,
     epd_bitmap_pressure,
 };
 
@@ -275,6 +275,27 @@ void loop()
     digitalWrite(boardLed, LOW);
   }
 
+  // -------------------------------------------------------------
+  // Read thermocouples
+  // -------------------------------------------------------------
+  thermocouples.setWaitForConversion(false); // makes it async
+  thermocouples.requestTemperatures();
+  thermocouples.setWaitForConversion(true);
+
+  float temp02 = thermocouples.getTempCByIndex(0);
+  float temp03 = thermocouples.getTempCByIndex(1);
+
+  // -------------------------------------------------------------
+  // Read pressures
+  // -------------------------------------------------------------
+  float vSensor1 = readSensorVolts(TRANSDUCER1);
+  float vSensor2 = readSensorVolts(TRANSDUCER2);
+
+  float psi02 = (vSensor1 - V_MIN) * P_MAX / (V_MAX - V_MIN);
+  psi02 = constrain(psi02, 0.0, P_MAX);
+  float psi03 = (vSensor2 - V_MIN) * P_MAX / (V_MAX - V_MIN);
+  psi03 = constrain(psi03, 0.0, P_MAX);
+
   // Run main control loop every INTERVAL ms
   if (millis() - lastRun >= INTERVAL)
   {
@@ -283,8 +304,6 @@ void loop()
     // -------------------------------------------------------------
     // Read thermocouples
     // -------------------------------------------------------------
-    thermocouples.requestTemperatures();
-    float temp02 = thermocouples.getTempCByIndex(0);
 
     if (temp02 == DEVICE_DISCONNECTED_C)
     {
@@ -292,7 +311,6 @@ void loop()
     }
 
     // delay(250);
-    float temp03 = thermocouples.getTempCByIndex(1);
 
     if (temp03 == DEVICE_DISCONNECTED_C)
     {
@@ -312,11 +330,7 @@ void loop()
     // =====================================================================
     // Pressure sensor
     // =====================================================================
-    float vSensor1 = readSensorVolts(TRANSDUCER1);
-    float vSensor2 = readSensorVolts(TRANSDUCER2);
 
-    float psi02 = (vSensor1 - V_MIN) * P_MAX / (V_MAX - V_MIN);
-    psi02 = constrain(psi02, 0.0, P_MAX);
     if (vSensor1 < 0.3 || vSensor1 > 4.7)
     {
       psi02 = NAN;
@@ -327,8 +341,6 @@ void loop()
       digitalWrite(emergencyLight, HIGH);
     }
 
-    float psi03 = (vSensor2 - V_MIN) * P_MAX / (V_MAX - V_MIN);
-    psi03 = constrain(psi03, 0.0, P_MAX);
     if (vSensor2 < 0.3 || vSensor2 > 4.7)
     {
       psi03 = NAN;
