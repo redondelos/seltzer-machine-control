@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Control Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <h1>SELTZER MACHINE</h1>
+
+    <div class="buttons">
+      <!-- <button class="btn btn--primary">DASHBOARD</button> -->
+      <a id="dashboard" href="index.html" class="btn btn--primary">DASHBOARD</a>
+      <!-- <button class="btn btn--primary">CONTROLS</button> -->
+      <a id="controls" href="controls.html" class="btn btn--primary"
+        >CONTROLS</a
+      >
+    </div>
+
+    <div class="indicators">
+      <div class="card card--sensor">
+        <div class="card__title">Pressure</div>
+        <div class="card__element-1">PIC 02-01</div>
+        <div></div>
+        <div class="card__element-2">PIC 03-01</div>
+        <div id="pressure2" class="card__value-1">null</div>
+        <div class="card__unit">PSI</div>
+        <div id="pressure3" class="card__value-2">null</div>
+        <div class="card__element-1-name">SELTZER TANK</div>
+        <div></div>
+        <div class="card__element-2-name">ISOBARIC TANK</div>
+      </div>
+
+      <div class="card card--sensor">
+        <div class="card__title">Temperature</div>
+        <div class="card__element-1">TIC 02-01</div>
+        <div></div>
+        <div class="card__element-2">TIT 03-01</div>
+        <div id="temp2" class="card__value-1">null</div>
+        <div class="card__unit">ºC</div>
+        <div id="temp3" class="card__value-2">null</div>
+        <div class="card__element-1-name">SELTZER TANK</div>
+        <div></div>
+        <div class="card__element-2-name">ISOBARIC TANK</div>
+      </div>
+    </div>
+
+    <div class="js-message">
+      <h2>JavaScript Status (Server)</h2>
+      <span id="message" class="message">Message</span>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

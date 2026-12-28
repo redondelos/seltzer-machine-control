@@ -1,0 +1,249 @@
+html {
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
+    font-size: 62.5%;
+    color: #353535FF;
+    /* background-color: #C5C3C6; */
+}
+
+:root {
+    --font-color: #05668DFF;
+    --button-font-color: #F0F3BDFF;
+}
+
+/* Layout: page container */
+body {
+    margin-left: 3.5rem;
+    margin-right: 3.5rem;
+}
+
+h1 {
+    font-size: 3.6rem;
+    margin: 2rem 0 2rem 0;
+    text-align: center;
+}
+
+@media screen and (min-width: 700px) {
+    body {
+        margin-left: 10rem;
+        margin-right: 10rem;
+    }
+
+    h1 {
+        font-size: 7.2rem;
+    }
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1.5rem;
+    border: none;
+    cursor: pointer;
+    font-family: "Roboto Condensed", Arial, Helvetica, sans-serif;
+    font-size: 1.8rem;
+    height: 5rem;
+    width: 13.5rem;
+    text-decoration: none;
+}
+
+.btn--primary {
+    background-color: #3c6e71FF;
+    color: #ffffffFF;
+}
+
+.btn--primary:hover {
+    background-color: #284B63;
+}
+
+.btn--primary:active {
+    transform: scale(0.95);
+}
+
+@media screen and (min-width: 700px) {
+    .buttons {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .btn {
+        height: 10rem;
+        width: 55.1rem;
+        font-size: 3.6rem;
+        border-radius: 3rem;
+        font-size: 7.2rem;
+    }
+}
+
+/* CARDS */
+
+.indicators {
+    display: flex;
+    flex-direction: column;
+    margin: 3.5rem 0 0 0; 
+}
+
+.card {
+    background-color: #d9d9d9FF;
+    border-radius: 25px;
+    height: 20rem;
+    margin-bottom: 4rem;
+    width: 31.7rem; 
+}
+
+.card--sensor {
+    align-items: center;
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: auto auto auto 5rem;
+    justify-content: space-evenly;
+}
+
+.card__title {
+    color: #353535FF;
+    font-family: "Roboto Condensed", Arial, Helvetica, sans-serif;
+    grid-column: span 3;
+    grid-template-rows: 0.5rem;
+}
+
+.card__title,
+.card__element-1,
+.card__element-2,
+.card__value-1,
+.card__value-2,
+.card__unit,
+.card__element-1-name,
+.card__element-2-name {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+.card__element-1,
+.card__element-2 {
+    background-color: #284b63FF;
+    border-radius: 10px;
+    color: #ffff;
+    height: 3rem;
+    width: 11.8rem;
+}
+
+.card__title,
+.card__element-1,
+.card__element-2 {
+    font-size: 2.4rem;
+    font-weight: 500;
+}
+
+.card__value-1,
+.card__value-2,
+.card__unit {
+    color: #284b63FF;
+    font-family: "Roboto Mono", Arial, Helvetica, sans-serif;
+}
+
+.card__value-1,
+.card__value-2 {
+    font-size: 3.6rem;
+}
+
+.card__unit {
+    font-size: 1.8rem;
+}
+
+.card__element-1-name,
+.card__element-2-name {
+    color:#353535FF;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+
+@media screen and (min-width: 700px) {
+    .indicators {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .card {
+        border-radius: 50px;
+        height: 32rem;
+        width: 55.1rem; 
+    }
+
+    .card--sensor {
+        grid-template-rows: auto auto auto 8rem;
+    }
+
+    .card__element-1,
+    .card__element-2 {
+        border-radius: 20px;
+        height: 5rem;
+        width: 21.6rem;
+    }
+
+    .card__title,
+    .card__element-1,
+    .card__element-2 {
+        font-size: 3.8rem;
+    }   
+    
+    .card__value-1,
+    .card__value-2 {
+        font-size: 7.2rem;
+    }
+
+    .card__unit {
+        font-size: 3.6rem;
+    }   
+
+    .card__element-1-name,
+    .card__element-2-name {
+        font-size: 2.8rem;
+    }
+
+}
+
+h2 {
+    margin: 0;
+}
+
+.js-message {
+    align-items:  center;
+    background-color: #d9d9d9FF;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    font-size: 1.6rem;
+    height:10rem;
+    justify-content: space-evenly;
+    width: 31.7rem;
+}
+
+.message {
+    color: #284B63;
+}
+
+
+@media screen and (min-width: 700px) {
+    h2 {
+        margin-bottom: 40px;
+        font-size: 3rem;
+    }
+    .js-message {
+        display: flex;
+        justify-content: center;
+        height: 20rem;
+        width: 100%;
+        border-radius: 40px;
+    }
+    .message {
+        font-size: 3rem;
+    }
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Control Panel</title>
+    <link rel="stylesheet" href="styles-controls.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <h1>SELTZER MACHINE</h1>
+
+    <div class="buttons-page">
+      <!-- <button class="btn btn--primary">DASHBOARD</button> -->
+      <a href="index.html" class="btn-page btn--primary">DASHBOARD</a>
+      <!-- <button class="btn btn--primary">CONTROLS</button> -->
+      <a href="controls.html" class="btn-page btn--primary">CONTROLS</a>
+    </div>
+
+    <!-- <div class="mode">
+      <div class="mode__title">SET MODE</div>
+      <button class="btn-control btn--on btn--auto">AUTO</button>
+      <button class="btn-control btn--off btn--manual">MANUAL</button>
+      <button class="btn-mode">MANUAL</button>
+    </div> -->
+
+    <div class="controls">
+      <div class="mode">
+        <div class="mode__title">SET MODE</div>
+        <div class="buttons-mode">
+          <button class="btn-control btn--on btn--auto">AUTO</button>
+          <button class="btn-control btn--off btn--manual">MANUAL</button>
+          <button class="btn-mode">null</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-01 & S-02</div>
+        <div class="buttons-control">
+          <button id="on__s01__s02" class="btn-control btn--on">ON</button>
+          <button id="status__s01__s02" class="btn-control btn--status">
+            null
+          </button>
+          <button id="off__s01__s02" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-03 & P-01</div>
+        <div class="buttons-control">
+          <button id="on__s03__p01" class="btn-control btn--on">ON</button>
+          <button id="status__s03__p01" class="btn-control btn--status">
+            null
+          </button>
+          <button id="off__s03__p01" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-04</div>
+        <div class="buttons-control">
+          <button id="on__s04" class="btn-control btn--on">ON</button>
+          <button id="status__s04" class="btn-control btn--status">null</button>
+          <button id="off__s04" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-05</div>
+        <div class="buttons-control">
+          <button id="on__s05" class="btn-control btn--on">ON</button>
+          <button id="status__s05" class="btn-control btn--status">null</button>
+          <button id="off__s04" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-06</div>
+        <div class="buttons-control">
+          <button id="on__s06" class="btn-control btn--on">ON</button>
+          <button id="status__s06" class="btn-control btn--status">null</button>
+          <button id="off__s06" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-07 & S-10</div>
+        <div class="buttons-control">
+          <button id="on__s07__s10" class="btn-control btn--on">ON</button>
+          <button id="status__s07__s10" class="btn-control btn--status">
+            null
+          </button>
+          <button id="off__s07__s10" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-08</div>
+        <div class="buttons-control">
+          <button id="on__s08" class="btn-control btn--on">ON</button>
+          <button id="status__s08" class="btn-control btn--status">null</button>
+          <button id="off__s08" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+
+      <div class="control control--element">
+        <div class="control__title">S-09</div>
+        <div class="buttons-control">
+          <button id="on__s09" class="btn-control btn--on">ON</button>
+          <button id="status__s09" class="btn-control btn--status">null</button>
+          <button id="off__s09" class="btn-control btn--off">OFF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="js-message">
+      <h2>JavaScript Status (Server)</h2>
+      <span id="message" class="message">Message</span>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
