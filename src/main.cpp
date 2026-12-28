@@ -135,6 +135,7 @@ void menu4_2();
 int buttonUpClicked = 0;    // only perform action when button is clicked, and wait until another press
 int buttonEnterClicked = 0; // same as above
 int buttonDownClicked = 0;  // same as above
+int buttonSetClicked = 0;   // same as above
 
 // Item selection counters
 int itemSelected = 0; // Which item in the menu is selected
@@ -509,17 +510,7 @@ void loop()
     {
       menu3_2();
     }
-    else if (current_screen == 4)
-    {
-      menu4();
-    }
-    else if (current_screen == 40)
-    {
-      menu4_2();
-    }
   } while (u8g2.nextPage());
-
-  Serial.println(current_screen);
 }
 
 // =====================================================================
@@ -543,6 +534,7 @@ void initializeControl()
   pinMode(BUTTON_UP, INPUT_PULLUP);
   pinMode(BUTTON_ENTER, INPUT_PULLUP);
   pinMode(BUTTON_DOWN, INPUT_PULLUP);
+  pinMode(BUTTON_SET, INPUT_PULLUP);
 
   // Pressure sensors
   analogSetPinAttenuation(TRANSDUCER1, ADC_11db); // full 0–3.3V range
@@ -1037,6 +1029,20 @@ void menu2()
 
   u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
+
+  if (digitalRead(BUTTON_SET) == LOW && (buttonSetClicked == 0))
+  {
+    buttonSetClicked = 1;
+
+    temp02_threshold = mappedValue;
+    Serial.print("Temperature 02 set to: ");
+    Serial.println(temp02_threshold);
+  }
+
+  if ((digitalRead(BUTTON_SET) == HIGH) && (buttonSetClicked == 1))
+  { // unclick
+    buttonSetClicked = 0;
+  }
 }
 
 void menu2_2()
@@ -1056,6 +1062,20 @@ void menu2_2()
 
   u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
+
+  if (digitalRead(BUTTON_SET) == LOW && (buttonSetClicked == 0))
+  {
+    buttonSetClicked = 1;
+
+    temp03_threshold = mappedValue;
+    Serial.print("Temperature 03 set to: ");
+    Serial.println(temp03_threshold);
+  }
+
+  if ((digitalRead(BUTTON_SET) == HIGH) && (buttonSetClicked == 1))
+  { // unclick
+    buttonSetClicked = 0;
+  }
 }
 
 void menu3()
@@ -1074,6 +1094,20 @@ void menu3()
 
   u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
+
+  if (digitalRead(BUTTON_SET) == LOW && (buttonSetClicked == 0))
+  {
+    buttonSetClicked = 1;
+
+    psi02_threshold = mappedValue;
+    Serial.print("Pressure 02 set to: ");
+    Serial.println(psi02_threshold);
+  }
+
+  if ((digitalRead(BUTTON_SET) == HIGH) && (buttonSetClicked == 1))
+  { // unclick
+    buttonSetClicked = 0;
+  }
 }
 
 void menu3_2()
@@ -1092,18 +1126,20 @@ void menu3_2()
 
   u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
-}
 
-void menu4()
-{
-  u8g2.setCursor(0, 11);
-  u8g2.print("Pressure in psi");
-}
+  if (digitalRead(BUTTON_SET) == LOW && (buttonSetClicked == 0))
+  {
+    buttonSetClicked = 1;
 
-void menu4_2()
-{
-  u8g2.setCursor(0, 11);
-  u8g2.print("Second screen");
+    psi03_threshold = mappedValue;
+    Serial.print("Pressure 03 set to: ");
+    Serial.println(psi03_threshold);
+  }
+
+  if ((digitalRead(BUTTON_SET) == HIGH) && (buttonSetClicked == 1))
+  { // unclick
+    buttonSetClicked = 0;
+  }
 }
 
 int readPot()
