@@ -412,36 +412,36 @@ void loop()
     if (automatic)
     {
       // Relay for TIC 02-01
-      if (temp02 >= 5)
+      if (temp02 >= temp02_threshold + 1)
       {
         digitalWrite(relayTIC0201, LOW);
         TIC0201 = false;
       }
-      else if (temp02 <= 4)
+      else if (temp02 <= temp02_threshold)
       {
         digitalWrite(relayTIC0201, HIGH);
         TIC0201 = true;
       }
 
       // Relay for PIC 02-01
-      if (psi02 >= 35)
+      if (psi02 >= psi02_threshold)
       {
         digitalWrite(relayPIC0201, HIGH);
         PIC0201 = true;
       }
-      else if (psi02 <= 32)
+      else if (psi02 <= psi02_threshold - 3)
       {
         digitalWrite(relayPIC0201, LOW);
         PIC0201 = false;
       }
 
       // Relay for PIC 03-01
-      if (psi03 >= 25)
+      if (psi03 >= psi03_threshold)
       {
         digitalWrite(relayPIC0301, HIGH);
         PIC0301 = true;
       }
-      else if (psi03 <= 22)
+      else if (psi03 <= psi03_threshold - 3)
       {
         digitalWrite(relayPIC0301, LOW);
         PIC0301 = false;
