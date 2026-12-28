@@ -5,7 +5,12 @@
 #include <Adafruit_Sensor.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <U8g2lib.h>
 #include <DallasTemperature.h>
+
+// ESP32 I2C pins
+#define SDA_PIN 21
+#define SCL_PIN 22
 
 // Wireless Libraries
 #include <WiFi.h>
@@ -43,27 +48,90 @@ void handleWifi();
 bool wifiConnected = false;
 
 // =====================================================================
-//                            OLED SCREEN
+//                      OLED SCREEN (u8g2 library)
 // =====================================================================
 
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-#define SCREEN_I2C_ADDRESS 0x3C
-#define OLED_RESET_PIN -1
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset= */ U8X8_PIN_NONE);
 
-Adafruit_SSD1306 screen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET_PIN);
+// 'pressure', 16x16px
+const unsigned char epd_bitmap_pressure[] PROGMEM = {
+    0x00, 0x00, 0x07, 0xe0, 0x18, 0x18, 0x21, 0x84, 0x20, 0x04, 0x48, 0x12, 0x40, 0x22, 0x40, 0x42,
+    0x50, 0x8a, 0x41, 0x82, 0x41, 0x82, 0x20, 0x04, 0x20, 0x04, 0x18, 0x18, 0x07, 0xe0, 0x00, 0x00};
+// 'thermometer', 16x16px
+const unsigned char epd_bitmap_thermometer[] PROGMEM = {
+    0x00, 0x00, 0x01, 0x80, 0x02, 0x40, 0x02, 0x70, 0x02, 0x40, 0x02, 0x40, 0x03, 0xf0, 0x03, 0xc0,
+    0x03, 0xc0, 0x03, 0xc0, 0x05, 0xa0, 0x07, 0xe0, 0x07, 0xe0, 0x03, 0xc0, 0x01, 0x80, 0x00, 0x00};
+// ' border', 128x20px
+const unsigned char epd_bitmap__border[] PROGMEM = {
+    0x07, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0,
+    0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04,
+    0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08,
+    0x07, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0};
+
+// Array of all bitmaps for convenience. (Total bytes used to store images in PROGMEM = 432)
+const unsigned char *bitmapIcons[3] = {
+    epd_bitmap_thermometer,
+    epd_bitmap_pressure,
+    epd_bitmap_pressure,
+};
+
+// Array of all items strings
+const int NUM_ITEMS = 3;
+char menuItems[NUM_ITEMS][20] = {
+    {"All indicators"},
+    {"Adjust temp"},
+    {"Adjust pressure"},
+};
+
+int screens[2] = {
+    1, // Adjust temperture indicators
+    2, // Adjust pressure
+};
+
+// Buttons
+#define BUTTON_UP 14
+#define BUTTON_ENTER 26
+#define BUTTON_DOWN 27
+
+void buttonLogic();
+void mainMenu();
+void menu1(float temp02, float psi02, float temp03, float psi03);
+void menu2();
+void menu3();
+void menu4();
+void menu4_2();
+
+int buttonUpClicked = 0;    // only perform action when button is clicked, and wait until another press
+int buttonEnterClicked = 0; // same as above
+int buttonDownClicked = 0;  // same as above
+
+// Item selection counters
+int itemSelected = 0; // Which item in the menu is selected
+int itemSelPrevious;  // previous item - item before the selected one
+int itemSelNext;      // nex item - item after the selected one
+
+// Screen selection
+int current_screen = 0; // 0 = menu, 1 = screenshot, 2 = qr
 
 // =====================================================================
 //                        TEMPERATURE SENSORS
 // =====================================================================
-
-// K-Type thermocouples (currently unused, kept for reference)
-// int thermoDO = 19;
-// int thermo02CS = 4;
-// int thermo03CS = 5;
-// int thermoCLK = 18;
-// MAX6675 thermocouple02(thermoCLK, thermo02CS, thermoDO);
-// MAX6675 thermocouple03(thermoCLK, thermo03CS, thermoDO);
 
 // DS18B20 sensors (active implementation)
 OneWire ourWire(4);
@@ -100,9 +168,6 @@ bool PIC0301 = false; // current relay state, used to print icon on screen
 
 int relayLIC0201 = 23;
 int emergencyLight = 33;
-
-// Pushbuttons
-int pushButton = 14;
 
 // Built-in LED
 int boardLed = 2;
@@ -144,7 +209,7 @@ bool automatic = true;
 
 void setup()
 {
-  Serial.begin(9600);
+  Serial.begin(115200);
 
   initializeControl();
 
@@ -348,44 +413,6 @@ void loop()
     }
     // ====================================
 
-    // ====================================
-    //           DISPLAY VALUES
-    // ====================================
-
-    // Clear display
-    // ---------------------
-    screen.clearDisplay();
-    // ---------------------
-
-    // Print titles and lines
-    printTitles();
-
-    // Print temperature of thermocouple 02
-    printTIC0201(temp02);
-    if (TIC0201)
-    {
-      screen.drawBitmap(40, 27, onIcon, 10, 10, WHITE);
-    }
-
-    // Print pressure of transducer 1
-    printPIC0201(psi02);
-    if (PIC0201)
-    {
-      screen.drawBitmap(115, 27, onIcon, 10, 10, WHITE);
-    }
-
-    // Print temperature of thermocouple 03
-    printTIT0301(temp03);
-
-    // Print pressure of transducer 2
-    printPIC0301(psi03);
-    if (PIC0301)
-    {
-      screen.drawBitmap(115, 54, onIcon, 10, 10, WHITE);
-    }
-
-    screen.display();
-
     // Show data from TIC 02-01
     Serial.print("TIC 02-01: ");
     Serial.print(temp02);
@@ -411,6 +438,43 @@ void loop()
     // }
     // delay(750);
   }
+
+  // ====================================
+  //           DISPLAY VALUES
+  // ====================================
+
+  // Handle button pressing and item selection logic
+  buttonLogic();
+
+  // u8g2.clearBuffer(); // clear the internal memory
+  u8g2.firstPage();
+  do
+  {
+    if (current_screen == 0)
+    {
+      mainMenu();
+    }
+    else if (current_screen == 1)
+    {
+      menu1(temp02, psi02, temp03, psi03);
+    }
+    else if (current_screen == 2)
+    {
+      menu2();
+    }
+    else if (current_screen == 3)
+    {
+      menu3();
+    }
+    else if (current_screen == 4)
+    {
+      menu4();
+    }
+    else if (current_screen == 40)
+    {
+      menu4_2();
+    }
+  } while (u8g2.nextPage());
 }
 
 // =====================================================================
@@ -419,16 +483,18 @@ void loop()
 
 void initializeControl()
 {
-  // Initialize screen
-  Wire.begin(21, 22, 100000); // bus 0: SDA=21, SCL=22
+  // Initialize SDA and SCL pins
+  Wire.begin(SDA_PIN, SCL_PIN); // SDA, SCL
 
-  if (!screen.begin(SSD1306_SWITCHCAPVCC, SCREEN_I2C_ADDRESS))
-  {
-    Serial.println("screen init failed");
-    while (true)
-    {
-    }
-  }
+  // Display
+  u8g2.begin();
+  u8g2.enableUTF8Print(); // Necesario para u8g2.print() con UTF-8
+  u8g2.setColorIndex(1);
+
+  // Buttons
+  pinMode(BUTTON_UP, INPUT_PULLUP);
+  pinMode(BUTTON_ENTER, INPUT_PULLUP);
+  pinMode(BUTTON_DOWN, INPUT_PULLUP);
 
   // Pressure sensors
   analogSetPinAttenuation(TRANSDUCER1, ADC_11db); // full 0–3.3V range
@@ -444,9 +510,6 @@ void initializeControl()
   // Emergency Light Relay
   // If ESP32 loses power, relay disconnects
   digitalWrite(emergencyLight, HIGH);
-
-  // Pushbuttons
-  pinMode(pushButton, INPUT_PULLUP);
 
   // Built-in LED
   pinMode(boardLed, OUTPUT);
@@ -545,72 +608,64 @@ void handleWifi()
 void printTitles()
 {
   // Network info (STA and AP IP addresses)
-  screen.setCursor(0, 0);
-  screen.print(WiFi.localIP());
-  screen.print("   STA");
-  screen.setCursor(0, 8);
-  screen.print(WiFi.softAPIP());
-  screen.print("  AP");
+  u8g2.setFont(u8g2_font_5x8_tf);
+
+  u8g2.setCursor(0, 8);
+  u8g2.print(WiFi.localIP());
+  u8g2.print("   STA");
+
+  u8g2.setCursor(0, 16);
+  u8g2.print(WiFi.softAPIP());
+  u8g2.print("  AP");
 
   // Divider lines for the 4 data quadrants
-  screen.drawLine(60, 15, 60, 64, WHITE);
-  // screen.drawLine(0, 15, 128, 15, WHITE);
-  screen.drawLine(0, 15, 128, 15, WHITE);
-  screen.drawLine(0, 25, 128, 25, WHITE);
-  screen.drawLine(0, 41, 128, 41, WHITE);
-  screen.drawLine(0, 51, 128, 51, WHITE);
+  u8g2.drawVLine(60, 15, 49);
 
-  screen.setTextSize(1);
-  screen.setTextColor(WHITE);
+  u8g2.drawHLine(0, 15, 128);
+  u8g2.drawHLine(0, 25, 128);
+  u8g2.drawHLine(0, 41, 128);
+  u8g2.drawHLine(0, 51, 128);
 
   // Quadrant labels
-  screen.setCursor(0, 17);
-  screen.print("TIC 02-01 ");
+  u8g2.setCursor(0, 24);
+  u8g2.print("TIC 02-01");
 
-  screen.setCursor(63, 17);
-  screen.print("PIC 02-01 ");
+  u8g2.setCursor(63, 24);
+  u8g2.print("PIC 02-01");
 
-  screen.setCursor(0, 43);
-  screen.print("TIT 03-01");
+  u8g2.setCursor(0, 50);
+  u8g2.print("TIT 03-01");
 
-  screen.setCursor(63, 43);
-  screen.print("PIC 03-01");
+  u8g2.setCursor(63, 50);
+  u8g2.print("PIC 03-01");
 }
 
 void printTIC0201(float temp)
 {
-  screen.setCursor(0, 28);
-  screen.print(temp);
-  // screen.setCursor(30, 28);
-  // screen.drawBitmap(40, 27, onIcon, 10, 10, WHITE);
-  screen.print("C");
+  u8g2.setCursor(0, 36);
+  u8g2.print(temp);
+  u8g2.print(" C");
 }
 
 void printPIC0201(float pressure)
 {
-  screen.setCursor(63, 28);
-  screen.print(pressure);
-  // screen.setCursor(97, 28);
-  // screen.drawBitmap(115, 27, onIcon, 10, 10, WHITE);
-  screen.print("psi");
+  u8g2.setCursor(63, 36);
+  u8g2.print(pressure);
+  u8g2.print(" psi");
 }
 
 void printTIT0301(float temp)
 {
-  screen.setCursor(0, 54);
-  screen.print(temp);
-  // screen.setCursor(30, 54);
-  // screen.drawBitmap(40, 53, onIcon, 10, 10, WHITE);
-  screen.print("C");
+  u8g2.setCursor(0, 62);
+  u8g2.print(temp);
+  u8g2.print(" C");
 }
 
 void printPIC0301(float pressure)
 {
-  screen.setCursor(63, 54);
-  screen.print(pressure);
-  // screen.setCursor(97, 54);
-  // screen.drawBitmap(115, 53, onIcon, 10, 10, WHITE);
-  screen.print("psi");
+  u8g2.setCursor(63, 62);
+  u8g2.print(pressure);
+  u8g2.print(" psi");
 }
 
 // =====================================================================
@@ -793,4 +848,151 @@ void handleControlsCSS()
   }
   server.streamFile(file, "text/css");
   file.close();
+}
+
+void buttonLogic()
+{
+  // Button logic
+  if (digitalRead(BUTTON_UP) == LOW && buttonUpClicked == 0) // UP button is pressed
+  {
+    itemSelected -= 1;
+    buttonUpClicked = 1;
+  }
+  if (itemSelected < 0)
+  {
+    itemSelected = NUM_ITEMS - 1;
+  }
+
+  if (digitalRead(BUTTON_DOWN) == LOW && buttonDownClicked == 0) // DOWN button is pressed
+  {
+    itemSelected += 1;
+    buttonDownClicked = 1;
+  }
+  if (itemSelected >= NUM_ITEMS)
+  {
+    itemSelected = 0;
+  }
+
+  if ((digitalRead(BUTTON_ENTER) == LOW) && (buttonEnterClicked == 0))
+  {                         // select button clicked, jump between screens
+    buttonEnterClicked = 1; // set button to clicked to only perform the action once
+    if (current_screen == 0)
+    {
+      current_screen = screens[itemSelected];
+    }
+    else if (current_screen == screens[itemSelected])
+    {
+      current_screen *= 10;
+    }
+    else
+    {
+      current_screen = 0;
+    } // qr codes screen --> menu items screen
+  }
+
+  if ((digitalRead(BUTTON_UP) == HIGH) && (buttonUpClicked == 1))
+  { // unclick
+    buttonUpClicked = 0;
+  }
+  if ((digitalRead(BUTTON_DOWN) == HIGH) && (buttonDownClicked == 1))
+  { // unclick
+    buttonDownClicked = 0;
+  }
+  if ((digitalRead(BUTTON_ENTER) == HIGH) && (buttonEnterClicked == 1))
+  { // unclick
+    buttonEnterClicked = 0;
+  }
+
+  // Item selection logic
+  itemSelPrevious = itemSelected - 1;
+  itemSelNext = itemSelected + 1;
+  if (itemSelPrevious < 0)
+  {
+    itemSelPrevious = NUM_ITEMS - 1;
+  }
+  if (itemSelNext >= NUM_ITEMS)
+  {
+    itemSelNext = 0;
+  }
+}
+
+void mainMenu()
+{
+  // Selector
+  u8g2.drawBitmap(1, 25, 128 / 8, 20, epd_bitmap__border);
+
+  // Previous item
+  u8g2.drawBitmap(5, 4, 16 / 8, 16, bitmapIcons[itemSelPrevious]);
+  u8g2.setFont(u8g_font_7x14);
+  u8g2.drawStr(23, 17, menuItems[itemSelPrevious]);
+
+  // Selected item
+  u8g2.drawBitmap(5, 26, 16 / 8, 16, bitmapIcons[itemSelected]);
+  u8g2.setFont(u8g_font_7x14B);
+  u8g2.drawStr(23, 39, menuItems[itemSelected]);
+
+  // Next item
+  u8g2.drawBitmap(5, 49, 16 / 8, 16, bitmapIcons[itemSelNext]);
+  u8g2.setFont(u8g_font_7x14);
+  u8g2.drawStr(23, 62, menuItems[itemSelNext]);
+}
+
+void menu1(float temp02, float psi02, float temp03, float psi03)
+{
+  // Print titles and lines
+  printTitles();
+
+  // Print temperature of thermocouple 02
+  printTIC0201(temp02);
+  // Print temperature of thermocouple 02
+  printTIC0201(temp02);
+
+  if (TIC0201)
+  {
+    u8g2.drawXBMP(40, 27, 10, 10, onIcon);
+  }
+
+  // Print pressure of transducer 1
+  printPIC0201(psi02);
+
+  if (PIC0201)
+  {
+    u8g2.drawXBMP(115, 27, 10, 10, onIcon);
+  }
+
+  // Print temperature of thermocouple 03
+  printTIT0301(temp03);
+
+  // Print pressure of transducer 2
+  printPIC0301(psi03);
+
+  if (PIC0301)
+  {
+    u8g2.drawXBMP(115, 54, 10, 10, onIcon);
+  }
+}
+
+void menu2()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Temperature in \xB0"
+             "F");
+}
+
+void menu3()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Pressure in hPa");
+}
+
+void menu4()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Pressure in psi");
+}
+
+void menu4_2()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Second screen");
 }
