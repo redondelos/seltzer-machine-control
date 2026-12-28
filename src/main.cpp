@@ -126,7 +126,9 @@ void buttonLogic();
 void mainMenu();
 void menu1(float temp02, float psi02, float temp03, float psi03);
 void menu2();
+void menu2_2();
 void menu3();
+void menu3_2();
 void menu4();
 void menu4_2();
 
@@ -495,9 +497,17 @@ void loop()
     {
       menu2();
     }
+    else if (current_screen == 20)
+    {
+      menu2_2();
+    }
     else if (current_screen == 3)
     {
       menu3();
+    }
+    else if (current_screen == 30)
+    {
+      menu3_2();
     }
     else if (current_screen == 4)
     {
@@ -1016,13 +1026,35 @@ void menu2()
   u8g2.print("Temperature in \xB0"
              "C");
 
+  u8g2.setCursor(0, 23);
+  u8g2.print("Tank 02");
+
   int potTempValue = readPot();
   int mappedValue = map(
       potTempValue,
       0, 4095,
       minValueTemp, maxValueTemp);
 
-  u8g2.setCursor(0, 32);
+  u8g2.setCursor(0, 34);
+  u8g2.print(mappedValue);
+}
+
+void menu2_2()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Temperature in \xB0"
+             "C");
+
+  u8g2.setCursor(0, 23);
+  u8g2.print("Tank 03");
+
+  int potTempValue = readPot();
+  int mappedValue = map(
+      potTempValue,
+      0, 4095,
+      minValueTemp, maxValueTemp);
+
+  u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
 }
 
@@ -1031,13 +1063,34 @@ void menu3()
   u8g2.setCursor(0, 11);
   u8g2.print("Pressure in psi");
 
+  u8g2.setCursor(0, 23);
+  u8g2.print("Tank 02");
+
   int potPresValue = readPot();
   int mappedValue = map(
       potPresValue,
       0, 4095,
       minValuePres, maxValuePres);
 
-  u8g2.setCursor(0, 32);
+  u8g2.setCursor(0, 34);
+  u8g2.print(mappedValue);
+}
+
+void menu3_2()
+{
+  u8g2.setCursor(0, 11);
+  u8g2.print("Pressure in psi");
+
+  u8g2.setCursor(0, 23);
+  u8g2.print("Tank 03");
+
+  int potPresValue = readPot();
+  int mappedValue = map(
+      potPresValue,
+      0, 4095,
+      minValuePres, maxValuePres);
+
+  u8g2.setCursor(0, 34);
   u8g2.print(mappedValue);
 }
 
