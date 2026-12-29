@@ -534,9 +534,7 @@ void loop()
   float vSensor2 = readSensorVolts(TRANSDUCER2);
 
   float psi02 = (vSensor1 - V_MIN) * P_MAX / (V_MAX - V_MIN);
-  psi02 = constrain(psi02, 0.0, P_MAX);
   float psi03 = (vSensor2 - V_MIN) * P_MAX / (V_MAX - V_MIN);
-  psi03 = constrain(psi03, 0.0, P_MAX);
 
   // =====================================================================
   // Pressure sensor
@@ -562,6 +560,8 @@ void loop()
     digitalWrite(emergencyLight, HIGH);
   }
 
+  psi02 = constrain(psi02, 0.0, P_MAX);
+  psi03 = constrain(psi03, 0.0, P_MAX);
   // ====================================
   // Control relays based on temperature
   // ====================================
