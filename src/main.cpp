@@ -134,19 +134,30 @@ const int maxValuePres = 50;
 int readPot();
 
 void buttonLogic();
+
 void mainMenu();
+
 void menu1(float psi02);
 void menu1_2(float temp02);
 void menu1_3(float psi03);
 void menu1_4(float temp03);
+
 void menu2();
 void menu2_2();
-void menu2_3();
-void menu2_4();
+bool menu2_3();
+bool menu2_4();
+
 void menu3();
 void menu3_2();
+bool menu3_3();
+bool menu3_4();
+
 void menu4();
-void menu4_2();
+bool menu4_2();
+bool menu4_3();
+bool menu4_4();
+
+// NOTE: Unused menus are boolean functions so they can return false
 
 int buttonUpClicked = 0;    // only perform action when button is clicked, and wait until another press
 int buttonEnterClicked = 0; // same as above
@@ -668,6 +679,7 @@ void loop()
   buttonLogic();
 
   // u8g2.clearBuffer(); // clear the internal memory
+  // NOTE: Unused menus are boolean functions that return false
   u8g2.firstPage();
   do
   {
@@ -699,6 +711,10 @@ void loop()
     {
       menu2_2();
     }
+    else if (current_screen == 200 && !menu2_3())
+    {
+      current_screen = 0;
+    }
     else if (current_screen == 3)
     {
       menu3();
@@ -707,9 +723,18 @@ void loop()
     {
       menu3_2();
     }
+    else if (current_screen == 300 && !menu3_3())
+    {
+      current_screen = 0;
+    }
     else if (current_screen == 4)
     {
       menu4();
+    }
+    else if ((current_screen == 40) && !menu4_2())
+    {
+      current_screen = 0;
+      Serial.println(menu4_2());
     }
   } while (u8g2.nextPage());
 }
@@ -1570,6 +1595,16 @@ void menu2_2()
   // =======================================================================================================================
 }
 
+bool menu2_3()
+{
+  return false;
+}
+
+bool menu2_4()
+{
+  return false;
+}
+
 void menu3()
 {
   // Read potentiometer value
@@ -1749,6 +1784,16 @@ void menu3_2()
   }
 }
 
+bool menu3_3()
+{
+  return false;
+}
+
+bool menu3_4()
+{
+  return false;
+}
+
 void menu4()
 {
   // Network info (STA and AP IP addresses)
@@ -1761,6 +1806,21 @@ void menu4()
   u8g2.setCursor(0, 33);
   u8g2.print("AP: ");
   u8g2.print(WiFi.softAPIP());
+}
+
+bool menu4_2()
+{
+  return false;
+}
+
+bool menu4_3()
+{
+  return false;
+}
+
+bool menu4_4()
+{
+  return false;
 }
 
 int readPot()
