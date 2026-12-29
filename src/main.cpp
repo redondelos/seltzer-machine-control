@@ -65,6 +65,10 @@ const unsigned char epd_bitmap_pressure[] PROGMEM = {
 const unsigned char epd_bitmap_thermometer[] PROGMEM = {
     0x00, 0x00, 0x01, 0x80, 0x02, 0x40, 0x02, 0x70, 0x02, 0x40, 0x02, 0x40, 0x03, 0xf0, 0x03, 0xc0,
     0x03, 0xc0, 0x03, 0xc0, 0x05, 0xa0, 0x07, 0xe0, 0x07, 0xe0, 0x03, 0xc0, 0x01, 0x80, 0x00, 0x00};
+// 'wifi', 16x16px
+const unsigned char epd_bitmap_wifi[] PROGMEM = {
+    0x00, 0x00, 0x00, 0x00, 0x07, 0xe0, 0x1f, 0xf8, 0x78, 0x1e, 0x63, 0xc6, 0x0f, 0xf0, 0x1c, 0x38,
+    0x13, 0xc8, 0x07, 0xe0, 0x04, 0x20, 0x00, 0x00, 0x01, 0x80, 0x01, 0x80, 0x00, 0x00, 0x00, 0x00};
 // ' border', 128x20px
 const unsigned char epd_bitmap__border[] PROGMEM = {
     0x07, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0,
@@ -89,24 +93,27 @@ const unsigned char epd_bitmap__border[] PROGMEM = {
     0x07, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0};
 
 // Array of all bitmaps for convenience. (Total bytes used to store images in PROGMEM = 432)
-const unsigned char *bitmapIcons[3] = {
+const unsigned char *bitmapIcons[4] = {
     epd_bitmap_indicators_panel,
     epd_bitmap_thermometer,
     epd_bitmap_pressure,
+    epd_bitmap_wifi,
 };
 
 // Array of all items strings
-const int NUM_ITEMS = 3;
+const int NUM_ITEMS = 4;
 char menuItems[NUM_ITEMS][20] = {
     {"All indicators"},
     {"Adjust temp"},
     {"Adjust pressure"},
+    {"Wireless config"},
 };
 
-int screens[3] = {
+int screens[4] = {
     1, // Show all
     2, // Adjust temperature
     3, // Adjust pressure
+    4, // Wifi addresses
 };
 
 // Buttons
@@ -342,8 +349,8 @@ OneWire ourWire(4);
 DallasTemperature thermocouples(&ourWire);
 
 // Temperature thresholds
-float temp02_threshold;
-float temp03_threshold;
+float temp02_threshold = 4.00;
+float temp03_threshold = 6.00;
 
 // =====================================================================
 //                          PRESSURE SENSORS
@@ -361,8 +368,8 @@ const int NUM_SAMPLES = 20;            // averaging for noise
 float readSensorVolts(int pin);
 
 // Pressure thresholds
-float psi02_threshold;
-float psi03_threshold;
+float psi02_threshold = 35.00;
+float psi03_threshold = 20.00;
 
 // =====================================================================
 //                       RELAYS, BUTTONS & LEDS
@@ -497,6 +504,18 @@ void loop()
   float temp02 = thermocouples.getTempCByIndex(0);
   float temp03 = thermocouples.getTempCByIndex(1);
 
+  if (temp02 == DEVICE_DISCONNECTED_C)
+  {
+    temp02 = NAN;
+  }
+
+  // delay(250);
+
+  if (temp03 == DEVICE_DISCONNECTED_C)
+  {
+    temp03 = NAN;
+  }
+
   // -------------------------------------------------------------
   // Read pressures
   // -------------------------------------------------------------
@@ -508,60 +527,81 @@ void loop()
   float psi03 = (vSensor2 - V_MIN) * P_MAX / (V_MAX - V_MIN);
   psi03 = constrain(psi03, 0.0, P_MAX);
 
+  // =====================================================================
+  // Pressure sensor
+  // =====================================================================
+
+  if (vSensor1 < 0.3 || vSensor1 > 4.7)
+  {
+    psi02 = NAN;
+    digitalWrite(emergencyLight, LOW);
+  }
+  else
+  {
+    digitalWrite(emergencyLight, HIGH);
+  }
+
+  if (vSensor2 < 0.3 || vSensor2 > 4.7)
+  {
+    psi03 = NAN;
+    digitalWrite(emergencyLight, LOW);
+  }
+  else
+  {
+    digitalWrite(emergencyLight, HIGH);
+  }
+
+  // ====================================
+  // Control relays based on temperature
+  // ====================================
+  if (automatic)
+  {
+    // Relay for TIC 02-01
+    if (temp02 >= temp02_threshold + 1)
+    {
+      digitalWrite(relayTIC0201, LOW);
+      TIC0201 = false;
+    }
+    else if (temp02 <= temp02_threshold)
+    {
+      digitalWrite(relayTIC0201, HIGH);
+      TIC0201 = true;
+    }
+
+    // Relay for PIC 02-01
+    if (psi02 >= psi02_threshold)
+    {
+      digitalWrite(relayPIC0201, HIGH);
+      PIC0201 = true;
+    }
+    else if (psi02 <= psi02_threshold - 3)
+    {
+      digitalWrite(relayPIC0201, LOW);
+      PIC0201 = false;
+    }
+
+    // Relay for PIC 03-01
+    if (psi03 >= psi03_threshold)
+    {
+      digitalWrite(relayPIC0301, HIGH);
+      PIC0301 = true;
+    }
+    else if (psi03 <= psi03_threshold - 3)
+    {
+      digitalWrite(relayPIC0301, LOW);
+      PIC0301 = false;
+    }
+  }
+  // ====================================
+
   // Run main control loop every INTERVAL ms
   if (millis() - lastRun >= INTERVAL)
   {
     lastRun = millis();
 
-    // -------------------------------------------------------------
-    // Read thermocouples
-    // -------------------------------------------------------------
-
-    if (temp02 == DEVICE_DISCONNECTED_C)
-    {
-      temp02 = NAN;
-    }
-
-    // delay(250);
-
-    if (temp03 == DEVICE_DISCONNECTED_C)
-    {
-      temp03 = NAN;
-    }
-
-    // Print temperatures in Serial Monitor
-    // ---------------- PRINT ----------------------------------------------
-    // Serial.print("TIC 02-01 = ");
-    // Serial.print(temp02);
-    // Serial.println("C");
-    // Serial.print("TIC 03-01 = ");
-    // Serial.print(temp03);
-    // Serial.println("C");
-    // ---------------------------------------------------------------------
-
     // =====================================================================
     // Pressure sensor
     // =====================================================================
-
-    if (vSensor1 < 0.3 || vSensor1 > 4.7)
-    {
-      psi02 = NAN;
-      digitalWrite(emergencyLight, LOW);
-    }
-    else
-    {
-      digitalWrite(emergencyLight, HIGH);
-    }
-
-    if (vSensor2 < 0.3 || vSensor2 > 4.7)
-    {
-      psi03 = NAN;
-      digitalWrite(emergencyLight, LOW);
-    }
-    else
-    {
-      digitalWrite(emergencyLight, HIGH);
-    }
 
     // Basic fault detection
     // ---------------- PRINT -----------------------------------------------
@@ -593,49 +633,6 @@ void loop()
     }
     // ----------------------------------------------------------------------
     // =====================================================================
-
-    // ====================================
-    // Control relays based on temperature
-    // ====================================
-    if (automatic)
-    {
-      // Relay for TIC 02-01
-      if (temp02 >= temp02_threshold + 1)
-      {
-        digitalWrite(relayTIC0201, LOW);
-        TIC0201 = false;
-      }
-      else if (temp02 <= temp02_threshold)
-      {
-        digitalWrite(relayTIC0201, HIGH);
-        TIC0201 = true;
-      }
-
-      // Relay for PIC 02-01
-      if (psi02 >= psi02_threshold)
-      {
-        digitalWrite(relayPIC0201, HIGH);
-        PIC0201 = true;
-      }
-      else if (psi02 <= psi02_threshold - 3)
-      {
-        digitalWrite(relayPIC0201, LOW);
-        PIC0201 = false;
-      }
-
-      // Relay for PIC 03-01
-      if (psi03 >= psi03_threshold)
-      {
-        digitalWrite(relayPIC0301, HIGH);
-        PIC0301 = true;
-      }
-      else if (psi03 <= psi03_threshold - 3)
-      {
-        digitalWrite(relayPIC0301, LOW);
-        PIC0301 = false;
-      }
-    }
-    // ====================================
 
     // Show data from TIC 02-01
     Serial.print("TIC 02-01: ");
@@ -709,6 +706,10 @@ void loop()
     else if (current_screen == 30)
     {
       menu3_2();
+    }
+    else if (current_screen == 4)
+    {
+      menu4();
     }
   } while (u8g2.nextPage());
 }
@@ -1218,6 +1219,13 @@ void menu1(float psi02)
   u8g2.drawBitmap(0, 0, 64 / 8, 64, epd_bitmap_gauge_ford);
   u8g2.drawBitmap(29, 28, 8 / 8, 8, epd_bitmap_needle_center_ford);
 
+  // Display units and threshold in gauge
+  u8g2.setFont(u8g_font_5x8);
+  u8g2.setCursor(28, 25);
+  u8g2.print(int(psi02_threshold));
+  u8g2.setCursor(26, 48);
+  u8g2.print("psi");
+
   // Needle
   u8g2.drawLine(needle_start_x, needle_start_y, needle_end_x, needle_end_y);
   u8g2.drawLine(needle_start_x + needle_offset_x, needle_start_y + needle_offset_y, needle_end_x + needle_offset_x, needle_end_y + needle_offset_y);
@@ -1260,6 +1268,14 @@ void menu1_2(float temp02)
   // Gauge
   u8g2.drawBitmap(0, 0, 64 / 8, 64, epd_bitmap_gauge_temp);
   u8g2.drawBitmap(29, 28, 8 / 8, 8, epd_bitmap_needle_center_ford);
+
+  // Display units and threshold in gauge
+  u8g2.setFont(u8g_font_5x8);
+  u8g2.setCursor(28, 25);
+  u8g2.print(int(temp02_threshold));
+  u8g2.setCursor(26, 48);
+  u8g2.print("\xB0"
+             "C");
 
   // Needle
   u8g2.drawLine(needle_start_x, needle_start_y, needle_end_x, needle_end_y);
@@ -1305,6 +1321,13 @@ void menu1_3(float psi03)
   u8g2.drawBitmap(0, 0, 64 / 8, 64, epd_bitmap_gauge_ford);
   u8g2.drawBitmap(29, 28, 8 / 8, 8, epd_bitmap_needle_center_ford);
 
+  // Display units and threshold in gauge
+  u8g2.setFont(u8g_font_5x8);
+  u8g2.setCursor(28, 25);
+  u8g2.print(int(psi03_threshold));
+  u8g2.setCursor(26, 48);
+  u8g2.print("psi");
+
   // Needle
   u8g2.drawLine(needle_start_x, needle_start_y, needle_end_x, needle_end_y);
   u8g2.drawLine(needle_start_x + needle_offset_x, needle_start_y + needle_offset_y, needle_end_x + needle_offset_x, needle_end_y + needle_offset_y);
@@ -1347,6 +1370,14 @@ void menu1_4(float temp03)
   // Gauge
   u8g2.drawBitmap(0, 0, 64 / 8, 64, epd_bitmap_gauge_temp);
   u8g2.drawBitmap(29, 28, 8 / 8, 8, epd_bitmap_needle_center_ford);
+
+  // Display units and threshold in gauge
+  u8g2.setFont(u8g_font_5x8);
+  u8g2.setCursor(28, 25);
+  u8g2.print(int(temp03_threshold));
+  u8g2.setCursor(26, 48);
+  u8g2.print("\xB0"
+             "C");
 
   // Needle
   u8g2.drawLine(needle_start_x, needle_start_y, needle_end_x, needle_end_y);
@@ -1716,6 +1747,20 @@ void menu3_2()
   { // unclick
     buttonSetClicked = 0;
   }
+}
+
+void menu4()
+{
+  // Network info (STA and AP IP addresses)
+  u8g2.setFont(u8g2_font_7x14_tf);
+
+  u8g2.setCursor(0, 11);
+  u8g2.print("STA: ");
+  u8g2.print(WiFi.localIP());
+
+  u8g2.setCursor(0, 33);
+  u8g2.print("AP: ");
+  u8g2.print(WiFi.softAPIP());
 }
 
 int readPot()
